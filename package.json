@@ -23,7 +23,7 @@
     "productName": "Cóc Nhảy - Frog Jump",
     "copyright": "© Lê Văn Tiên",
     "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["main.js", "preload.js", "game/**/*", "package.json"],
+    "files": ["main.js", "preload.js", "game/**/*", "build/icon.png", "package.json"],
     "asar": true,
     "win": {
       "target": [{ "target": "nsis", "arch": ["x64"] }],

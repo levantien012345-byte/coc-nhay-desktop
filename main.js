@@ -27,7 +27,7 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: true,
+      sandbox: process.platform !== 'linux',
       autoplayPolicy: 'no-user-gesture-required'
     }
   });
