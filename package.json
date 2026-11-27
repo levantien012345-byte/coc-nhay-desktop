@@ -1,0 +1,63 @@
+{
+  "name": "coc-nhay-desktop",
+  "productName": "Cóc Nhảy - Frog Jump",
+  "version": "1.2.1",
+  "description": "Cóc Nhảy - Frog Jump: desktop version of the lily-pad frog game (offline).",
+  "author": "Lê Văn Tiên <lvtiend19d02a2023@gmail.com>",
+  "homepage": "https://tien-coc-nhay.deed.page/download.html",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win --x64 --publish never",
+    "dist:linux": "electron-builder --linux --x64 --publish never",
+    "dist:mac": "electron-builder --mac --universal --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.tien.cocnhay.desktop",
+    "productName": "Cóc Nhảy - Frog Jump",
+    "copyright": "© Lê Văn Tiên",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "game/**/*", "package.json"],
+    "asar": true,
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.png",
+      "artifactName": "CocNhay-Setup-x64.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Cóc Nhảy - Frog Jump",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "linux": {
+      "target": [
+        { "target": "AppImage", "arch": ["x64"] },
+        { "target": "deb", "arch": ["x64"] }
+      ],
+      "icon": "build/icon.png",
+      "category": "Game",
+      "executableName": "coc-nhay",
+      "maintainer": "Lê Văn Tiên <lvtiend19d02a2023@gmail.com>",
+      "synopsis": "Cóc Nhảy - Frog Jump",
+      "description": "Frog hopping on lily pads. / Cóc nhảy trên lá sen.",
+      "artifactName": "CocNhay-${arch}.${ext}"
+    },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["universal"] }],
+      "icon": "build/icon.png",
+      "category": "public.app-category.games",
+      "identity": null,
+      "artifactName": "CocNhay-macOS-universal.${ext}"
+    },
+    "dmg": { "title": "Coc Nhay - Frog Jump" }
+  }
+}
