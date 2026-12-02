@@ -22,11 +22,27 @@
     "appId": "com.tien.cocnhay.desktop",
     "productName": "Cóc Nhảy - Frog Jump",
     "copyright": "© Lê Văn Tiên",
-    "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["main.js", "preload.js", "game/**/*", "build/icon.png", "package.json"],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "game/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
     "asar": true,
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "build/icon.png",
       "artifactName": "CocNhay-Setup-x64.${ext}"
     },
@@ -40,8 +56,18 @@
     },
     "linux": {
       "target": [
-        { "target": "AppImage", "arch": ["x64"] },
-        { "target": "deb", "arch": ["x64"] }
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
       ],
       "icon": "build/icon.png",
       "category": "Game",
@@ -52,12 +78,23 @@
       "artifactName": "CocNhay-${arch}.${ext}"
     },
     "mac": {
-      "target": [{ "target": "dmg", "arch": ["universal"] }],
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
       "icon": "build/icon.png",
       "category": "public.app-category.games",
-      "identity": null,
-      "artifactName": "CocNhay-macOS-universal.${ext}"
+      "identity": "-",
+      "artifactName": "CocNhay-macOS-universal.${ext}",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
     },
-    "dmg": { "title": "Coc Nhay - Frog Jump" }
+    "dmg": {
+      "title": "Coc Nhay - Frog Jump"
+    }
   }
 }
