@@ -1,0 +1,106 @@
+name: Build desktop installers
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Publish a GitHub Release (tag v<package.json version>)'
+        type: boolean
+        default: false
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            name: linux
+            script: dist:linux
+          - os: windows-latest
+            name: windows
+            script: dist:win
+          - os: macos-latest
+            name: macos
+            script: dist:mac
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run ${{ matrix.script }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      # ---- smoke test of the built app: it must start, load the game and report desktop/no-store mode ----
+      - name: Smoke test (linux)
+        if: matrix.name == 'linux'
+        run: |
+          sudo apt-get update -y && sudo apt-get install -y xvfb libfuse2 || true
+          chmod +x dist/CocNhay-x86_64.AppImage
+          mkdir -p qa
+          COC_SHOT=$PWD/qa/ci-linux xvfb-run -a dist/CocNhay-x86_64.AppImage --appimage-extract-and-run --no-sandbox || true
+          cat qa/ci-linux-info.json
+      - name: Smoke test (macOS)
+        if: matrix.name == 'macos'
+        run: |
+          mkdir -p qa
+          APP=$(ls -d dist/mac-universal/*.app | head -1)
+          BIN="$APP/Contents/MacOS/$(ls "$APP/Contents/MacOS" | head -1)"
+          lipo -archs "$BIN" || true
+          COC_SHOT=$PWD/qa/ci-macos "$BIN" || true
+          cat qa/ci-macos-info.json
+      - name: Smoke test (windows)
+        if: matrix.name == 'windows'
+        shell: bash
+        run: |
+          mkdir -p qa
+          EXE=$(ls dist/win-unpacked/*.exe | grep -vi uninstall | head -1)
+          COC_SHOT="$PWD/qa/ci-windows" "$EXE" || true
+          cat qa/ci-windows-info.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers-${{ matrix.name }}
+          if-no-files-found: error
+          path: |
+            dist/CocNhay-*.exe
+            dist/CocNhay-*.AppImage
+            dist/CocNhay-*.deb
+            dist/CocNhay-*.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qa-${{ matrix.name }}
+          path: qa/
+          if-no-files-found: ignore
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: installers-*
+          merge-multiple: true
+          path: out
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          TAG=v$VER
+          ls -la out
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/* --clobber
+          else
+            gh release create "$TAG" out/* --target "$GITHUB_SHA" --title "Cóc Nhảy - Frog Jump $VER (desktop)" \
+              --notes "Desktop installers (unsigned). Windows: CocNhay-Setup-x64.exe · macOS: CocNhay-macOS-universal.dmg · Linux: CocNhay-x86_64.AppImage / CocNhay-amd64.deb. Install guide: https://tien-coc-nhay.deed.page/download.html"
+          fi

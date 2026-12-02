@@ -9,7 +9,39 @@
   /* Web-only share-to-revive: 3 per local calendar day. Hidden in the store apps. */
   const SHARE_MAX = 3, KEY_SHARE = 'cocNhay_shareDay';
   let ready = false, deathN = 0, lastSafePad = null, AdMob = null, plat = 'android';
-  let Share = null;
+  let Share = null, initPromise = null, adEventsHooked = false, adShowed = false, adShowFailed = false;
+  const adLog = [];
+  window.__cocAdsLog = adLog;
+
+  function detectPlat(){
+    try {
+      if (window.Capacitor && typeof window.Capacitor.getPlatform === 'function'){
+        return window.Capacitor.getPlatform() || 'android';
+      }
+    } catch(e){}
+    return 'android';
+  }
+  plat = detectPlat();
+
+  function logAd(){
+    const parts = ['[cocAds]'];
+    for (let i = 0; i < arguments.length; i++){
+      const v = arguments[i];
+      try { parts.push(typeof v === 'string' ? v : (v && v.message) ? v.message : JSON.stringify(v)); }
+      catch(e){ parts.push(String(v)); }
+    }
+    const msg = parts.join(' ');
+    try { console.log(msg); } catch(e){}
+    adLog.push({ t: Date.now(), msg: msg });
+    if (adLog.length > 40) adLog.shift();
+  }
+  function useTestIds(){
+    const C = window.ADS_CONFIG || {};
+    return C.USE_TEST_IDS === true;
+  }
+  function timeout(ms, label){
+    return new Promise(function(_, rej){ setTimeout(function(){ rej(new Error(label || 'timeout')); }, ms); });
+  }
 
   function $(id){ return document.getElementById(id); }
   function vnDate(){
@@ -49,9 +81,13 @@
   }
   function cfg(){
     const C = window.ADS_CONFIG || {};
-    const useTest = C.USE_TEST_IDS !== false;
+    plat = detectPlat();
     const ios = plat === 'ios';
-    return useTest ? (ios ? C.ios : C.android) : (ios ? C.iosReal : C.androidReal);
+    const real = ios ? C.iosReal : C.androidReal;
+    const test = ios ? C.ios : C.android;
+    const hasReal = !!(real && real.rewarded && real.appId && String(real.appId).indexOf('3940256099942544') < 0);
+    if (useTestIds() || !hasReal) return test || {};
+    return real || {};
   }
   function canShareWeb(){
     if (isNative) return false;
@@ -113,11 +149,23 @@
     }
   }
 
+  function hookAdEvents(){
+    if (adEventsHooked || !AdMob || typeof AdMob.addListener !== 'function') return;
+    adEventsHooked = true;
+    const on = function(name, fn){ try { AdMob.addListener(name, fn); } catch(e){ logAd('listen fail', name, e); } };
+    on('onRewardedVideoAdLoaded', function(){ logAd('event loaded'); });
+    on('onRewardedVideoAdFailedToLoad', function(e){ logAd('event failedToLoad', e); });
+    on('onRewardedVideoAdShowed', function(){ adShowed = true; logAd('event showed'); });
+    on('onRewardedVideoAdFailedToShow', function(e){ adShowFailed = true; logAd('event failedToShow', e); });
+    on('onRewardedVideoAdReward', function(e){ logAd('event reward', e); });
+    on('onRewardedVideoAdDismissed', function(){ logAd('event dismissed'); });
+  }
   async function init(){
     paintReviveBtns();
     if (!isNative){ return; }
     try {
-      plat = (window.Capacitor.getPlatform && window.Capacitor.getPlatform()) || 'android';
+      plat = detectPlat();
+      logAd('init start plat=', plat);
       if (!window.__CocAdMob){
         await new Promise((res, rej) => {
           const s = document.createElement('script'); s.src = 'ads-native.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s);
@@ -133,16 +181,24 @@
       }
       Share = window.__CocShare || null;
       if (AdMob){
+        hookAdEvents();
         await consentAndATT();
-        await AdMob.initialize({ initializeForTesting: !!(window.ADS_CONFIG && window.ADS_CONFIG.USE_TEST_IDS !== false) });
+        await AdMob.initialize({ initializeForTesting: useTestIds() });
         ready = true;
+        logAd('init ready, units=', cfg());
         preloadInterstitial(); preloadRewarded();
+      } else {
+        logAd('init: no AdMob plugin');
       }
-    } catch (e) { ready = false; }
+    } catch (e) { ready = false; logAd('init failed', e); }
     paintReviveBtns();
   }
-  function preloadInterstitial(){ if (!ready) return; const id = cfg().interstitial; AdMob.prepareInterstitial({ adId: id, isTesting: !!(window.ADS_CONFIG && window.ADS_CONFIG.USE_TEST_IDS !== false) }).catch(() => {}); }
-  function preloadRewarded(){ if (!ready) return; const id = cfg().rewarded; AdMob.prepareRewardVideoAd({ adId: id, isTesting: !!(window.ADS_CONFIG && window.ADS_CONFIG.USE_TEST_IDS !== false) }).catch(() => {}); }
+  function startInit(){
+    if (!initPromise) initPromise = init();
+    return initPromise;
+  }
+  function preloadInterstitial(){ if (!ready) return; const id = cfg().interstitial; AdMob.prepareInterstitial({ adId: id, isTesting: useTestIds() }).catch((e) => { logAd('preload interstitial fail', e); }); }
+  function preloadRewarded(){ if (!ready) return; const id = cfg().rewarded; AdMob.prepareRewardVideoAd({ adId: id, isTesting: useTestIds() }).catch((e) => { logAd('preload rewarded fail', e); }); }
 
   async function copyLink(text){
     try {
@@ -204,24 +260,63 @@
       AdMob.showInterstitial().then(() => preloadInterstitial()).catch(() => { preloadInterstitial(); });
     },
     async showRewarded(){
+      /* Returns true if the player earned the reward by watching an ad,
+         'fallback' if the ad failed to load/show (grant the reward anyway),
+         or false if the player dismissed the ad without earning it. */
       if (!isNative) return false;
       if (adsLeft() <= 0){ if (window.toast) window.toast(tr('adsOutToast')); paintReviveBtns(); return false; }
-      if (!ready) return false;
+      const LOAD_MS = 8000, SHOW_MS = 5000;
+      const grantFallback = function(reason){
+        logAd('fallback grant:', reason);
+        incAd();
+        paintReviveBtns();
+        return 'fallback';
+      };
       try {
-        const r = await AdMob.showRewardVideoAd();
+        await Promise.race([startInit(), timeout(LOAD_MS, 'init-timeout')]);
+      } catch(e){ logAd('init wait', e); }
+      plat = detectPlat();
+      if (!ready || !AdMob){
+        return grantFallback(!AdMob ? 'no-plugin' : 'not-ready');
+      }
+      const units = cfg();
+      logAd('showRewarded plat=', plat, 'rewarded=', units.rewarded, 'testing=', useTestIds());
+      adShowed = false;
+      adShowFailed = false;
+      try {
+        await Promise.race([
+          AdMob.prepareRewardVideoAd({ adId: units.rewarded, isTesting: useTestIds() }),
+          timeout(LOAD_MS, 'prepare-timeout')
+        ]);
+        logAd('rewarded prepared');
+      } catch(e){
         preloadRewarded();
-        if (r){ incAd(); paintReviveBtns(); }
-        return !!r;
-      } catch (e) {
-        try {
-          await AdMob.prepareRewardVideoAd({ adId: cfg().rewarded, isTesting: !!(window.ADS_CONFIG && window.ADS_CONFIG.USE_TEST_IDS !== false) });
-          const r = await AdMob.showRewardVideoAd();
-          preloadRewarded();
-          if (r){ incAd(); paintReviveBtns(); }
-          return !!r;
-        } catch (e2) { preloadRewarded(); return false; }
+        return grantFallback('prepare:' + (e && e.message || e));
+      }
+      try {
+        const showP = AdMob.showRewardVideoAd();
+        if (adEventsHooked){
+          const start = Date.now();
+          while (!adShowed && !adShowFailed && (Date.now() - start) < SHOW_MS){
+            await new Promise(function(r){ setTimeout(r, 200); });
+          }
+          if (!adShowed){
+            /* Don't wait forever on a blank screen; grant if the ad never appeared. */
+            logAd('ad did not appear in', SHOW_MS, 'ms; failed=', adShowFailed);
+            preloadRewarded();
+            return grantFallback(adShowFailed ? 'failed-to-show' : 'no-show-event');
+          }
+        }
+        const r = await showP;
+        preloadRewarded();
+        if (r){ incAd(); paintReviveBtns(); logAd('reward from ad', r); return true; }
+        logAd('ad dismissed without reward');
+        return false;
+      } catch(e){
+        preloadRewarded();
+        return grantFallback('show:' + (e && e.message || e));
       }
     }
   };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startInit); else startInit();
 })();

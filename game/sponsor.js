@@ -81,14 +81,18 @@
     const k = $('sponsorPopKicker');
     if (k) k.textContent = tr('adLabel');
   }
+  // ignore taps on the slot right after a card (game over / start) appears: the player is often still tapping the game
+  let shownAt = 0;
+  function watchCards(){ ['over', 'start'].forEach(function(id){ const o = $(id); if (!o || !window.MutationObserver) return; new MutationObserver(function(){ if (!o.classList.contains('hidden')) shownAt = Date.now(); }).observe(o, { attributes: true, attributeFilter: ['class'] }); }); }
   function bind(el){
     if (!el || el._sponsorBound) return;
     el._sponsorBound = true;
-    if (window.cocOnTap) window.cocOnTap(el, function(){ openPop(); }); else el.addEventListener('click', openPop);
+    if (window.cocOnTap) window.cocOnTap(el, function(){ if (Date.now() - shownAt < 800) return; openPop(); }); else el.addEventListener('click', openPop);
   }
   function boot(){
+    watchCards();
     bind($('sponsorSlotStart'));
-    bind($('sponsorSlotOver'));
+    // v49: the game-over billboard is display-only (no tap handler); only the start-screen slot opens the contact popup
     const close = $('sponsorCloseBtn');
     if (close){ if (window.cocOnTap) window.cocOnTap(close, function(){ closePop(); }); else close.addEventListener('click', closePop); }
     const pop = $('sponsorPop');

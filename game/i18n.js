@@ -32,7 +32,9 @@
   "immortalOwned": "Bất tử — đã sở hữu ✨",
   "restorePurchases": "Khôi phục mua hàng",
   "close": "Đóng",
-  "shopLegal": "Mua hàng qua Google Play / App Store. Gói hồi sinh dùng một lần (mua lại được). Bất tử mua một lần, gắn với tài khoản cửa hàng, khôi phục được trên máy khác bằng cùng tài khoản.",
+  "shopLegal": "Mua hàng qua cửa hàng ứng dụng trên điện thoại. Gói hồi sinh dùng một lần (mua lại được). Bất tử mua một lần, gắn với tài khoản cửa hàng, khôi phục được trên máy khác bằng cùng tài khoản.",
+  "shopLegalIos": "Mua hàng qua App Store. Gói hồi sinh dùng một lần (mua lại được). Bất tử mua một lần, gắn với tài khoản App Store, khôi phục được trên máy khác bằng cùng tài khoản.",
+  "shopLegalAndroid": "Mua hàng qua cửa hàng Android. Gói hồi sinh dùng một lần (mua lại được). Bất tử mua một lần, gắn với tài khoản cửa hàng, khôi phục được trên máy khác bằng cùng tài khoản.",
   "levelsTitle": "🗺️ Chọn màn",
   "levelsSub": "Chọn cấp 1–50 để chơi ngay",
   "joinTitle": "🔑 Vào phòng",
@@ -47,7 +49,9 @@
   "tapCodeToCopy": "👆 Chạm vào mã để sao chép",
   "copyCode": "📋 Sao chép mã",
   "shareInvite": "🔗 Gửi link mời",
-  "lobbyHint": "Gửi mã hoặc link cho bạn bè, họ bấm \"Vào phòng\" rồi nhập (hoặc dán) mã.",
+  "lobbyHint": "Gửi mã hoặc link cho bạn bè, họ bấm \"Vào phòng\" rồi nhập (hoặc dán) mã. Gửi xong quay lại game ngay và giữ màn hình này mở để bạn bè vào được nhé.",
+  "hostReconnecting": "Đang kết nối lại phòng... (giữ màn hình này mở)",
+  "connectingRetry": "Đang thử kết nối tới phòng {code} (lần {n})... chủ phòng cần đang mở game.",
   "startRace": "🏁 Bắt đầu đua!",
   "leaveRoom": "Rời phòng",
   "resultsTitle": "🏁 Kết quả cuộc đua",
@@ -82,6 +86,7 @@
   "keepGoing": "Chơi tiếp! 🐸",
   "adNotFinished": "Không xem hết quảng cáo, chưa chơi tiếp được.",
   "adLoadFail": "Không tải được quảng cáo, thử lại sau nhé.",
+  "adFallbackRevive": "Quảng cáo chưa sẵn sàng, bạn được hồi sinh lần này.",
   "buyAppOnly": "Mua hàng chỉ có trong ứng dụng trên điện thoại.",
   "addedRevives": "Đã thêm {n} lượt hồi sinh! 🔄",
   "unlockedImmortal": "Đã mở Bất tử! Hồi sinh tại màn đang chơi và chọn màn tự do. ✨",
@@ -103,6 +108,11 @@
   "adLabel": "Quảng cáo · Ad",
   "sponsorHouse": "Chỗ này dành cho quảng cáo của bạn – Liên hệ đặt quảng cáo",
   "dlLink": "⬇️ Tải game cho điện thoại & máy tính",
+  "pauseTitle": "⏸ Tạm dừng",
+  "resume": "▶️ Chơi tiếp",
+  "goHome": "🏠 Về trang chủ",
+  "soundOn": "🔊 Âm thanh: Bật",
+  "soundOff": "🔇 Âm thanh: Tắt",
   "sponsorPopTitle": "Đặt quảng cáo tại đây",
   "sponsorSign": "Quảng cáo của bạn",
   "sponsorPhone": "Điện thoại / Zalo",
@@ -135,8 +145,8 @@
   "needTwo": "Cần ít nhất 2 người mới đua được. Gửi mã phòng cho bạn bè nhé!",
   "code4": "Mã phòng gồm 4 ký tự nhé!",
   "connectingRoom": "Đang kết nối tới phòng {code}...",
-  "joinFail": "Không vào được phòng {code}. Kiểm tra lại mã hoặc mạng nhé!",
-  "roomNotFound": "Không tìm thấy phòng {code}. Kiểm tra lại mã nhé!",
+  "joinFail": "Phòng {code} không trả lời. Có thể chủ phòng đang ở app khác (như Zalo) hoặc đã thoát game. Nhờ họ mở lại game rồi bấm Vào phòng thử lại nhé!",
+  "roomNotFound": "Phòng {code} không còn mở (mã sai, hoặc chủ phòng đã thoát/đóng game). Kiểm tra lại mã hoặc nhờ chủ phòng tạo phòng mới nhé!",
   "joinedWait": "Đã vào phòng! Chờ chủ phòng bấm \"Bắt đầu đua\"...",
   "roomFull": "Phòng đã đủ {n} người rồi 😢",
   "roomRacing": "Phòng đang đua, đợi ván sau rồi vào lại nhé!",
@@ -321,7 +331,9 @@
   "immortalOwned": "Immortal — owned ✨",
   "restorePurchases": "Restore purchases",
   "close": "Close",
-  "shopLegal": "Purchases go through Google Play / the App Store. Revive packs are consumable (buy again anytime). Immortal is a one-time unlock, tied to your store account, and can be restored on another device with the same account.",
+  "shopLegal": "Purchases go through the app store on your phone. Revive packs are consumable (buy again anytime). Immortal is a one-time unlock, tied to your store account, and can be restored on another device with the same account.",
+  "shopLegalIos": "Purchases go through the App Store. Revive packs are consumable (buy again anytime). Immortal is a one-time unlock, tied to your App Store account, and can be restored on another device with the same account.",
+  "shopLegalAndroid": "Purchases go through the Android store. Revive packs are consumable (buy again anytime). Immortal is a one-time unlock, tied to your store account, and can be restored on another device with the same account.",
   "levelsTitle": "🗺️ Levels",
   "levelsSub": "Pick a level, 1–50, and jump in",
   "joinTitle": "🔑 Join room",
@@ -336,7 +348,9 @@
   "tapCodeToCopy": "👆 Tap the code to copy",
   "copyCode": "📋 Copy code",
   "shareInvite": "🔗 Send invite",
-  "lobbyHint": "Send the code or link to friends. They tap “Join room” and type (or paste) the code.",
+  "lobbyHint": "Send the code or link to friends. They tap “Join room” and type (or paste) the code. After sending, come straight back and keep this screen open so friends can get in.",
+  "hostReconnecting": "Reconnecting the room... (keep this screen open)",
+  "connectingRetry": "Still trying to reach room {code} (attempt {n})... the host needs to have the game open.",
   "startRace": "🏁 Start race!",
   "leaveRoom": "Leave room",
   "resultsTitle": "🏁 Race results",
@@ -371,6 +385,7 @@
   "keepGoing": "Keep going! 🐸",
   "adNotFinished": "You didn’t finish the ad, so you can’t revive yet.",
   "adLoadFail": "Couldn’t load the ad. Try again later.",
+  "adFallbackRevive": "The ad wasn’t available, so you can continue this time.",
   "buyAppOnly": "Purchases are only available in the phone app.",
   "addedRevives": "Added {n} revives! 🔄",
   "unlockedImmortal": "Immortal unlocked! Revive on your current level and pick any stage. ✨",
@@ -392,6 +407,11 @@
   "adLabel": "Ad · Quảng cáo",
   "sponsorHouse": "Advertise here – Contact us",
   "dlLink": "⬇️ Download the game for phone & computer",
+  "pauseTitle": "⏸ Paused",
+  "resume": "▶️ Resume",
+  "goHome": "🏠 Home",
+  "soundOn": "🔊 Sound: On",
+  "soundOff": "🔇 Sound: Off",
   "sponsorPopTitle": "Advertise here",
   "sponsorSign": "Your ad here",
   "sponsorPhone": "Phone / Zalo",
@@ -424,8 +444,8 @@
   "needTwo": "You need at least 2 players to race. Send the room code to a friend!",
   "code4": "The room code is 4 characters.",
   "connectingRoom": "Connecting to room {code}...",
-  "joinFail": "Couldn’t join room {code}. Check the code or your connection.",
-  "roomNotFound": "Room {code} not found. Check the code and try again.",
+  "joinFail": "Room {code} isn’t answering. The host may be in another app (like Zalo) or have left the game. Ask them to reopen the game, then tap Join room again.",
+  "roomNotFound": "Room {code} is no longer open (wrong code, or the host left/closed the game). Check the code or ask the host to create a new room.",
   "joinedWait": "You’re in! Wait for the host to tap “Start race”...",
   "roomFull": "The room is full ({n} players) 😢",
   "roomRacing": "The room is mid-race. Join again after this round!",
@@ -621,8 +641,28 @@
   function apply(){
     document.documentElement.lang = lang;
     document.querySelectorAll('[data-i18n]').forEach(function(el){
-      el.textContent = t(el.getAttribute('data-i18n'));
+      let key = el.getAttribute('data-i18n');
+      if (key === 'shopLegal'){
+        const plat = (function(){
+          try {
+            if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()){
+              return (window.Capacitor.getPlatform && window.Capacitor.getPlatform()) || '';
+            }
+          } catch(e){}
+          return '';
+        })();
+        if (plat === 'ios') key = 'shopLegalIos';
+        else if (plat === 'android') key = 'shopLegalAndroid';
+      }
+      el.textContent = t(key);
     });
+    (function(){
+      try {
+        const native = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+        const a = document.getElementById('dlLink');
+        if (a && native) a.classList.add('hidden');
+      } catch(e){}
+    })();
     document.querySelectorAll('[data-i18n-html]').forEach(function(el){
       el.innerHTML = t(el.getAttribute('data-i18n-html'));
     });
@@ -657,24 +697,143 @@
   // pan => pointercancel (no pointerup) and the old pointerdown/pointerup-only handler never fired; and the old click
   // handler swallowed the click without doing anything. Now pointerup, touchend (small movement) and click all run the
   // same idempotent action; a short lock stops the duplicate events from running it twice.
+  // ---- global tap coordination (v47) ----
+  // One shared state for every button so a single physical tap can never trigger two different actions
+  // (e.g. "Chơi lại" followed by a ghost click on the sponsor slot that now sits under the finger).
+  // ---- v50: one document-level tap engine for every button (WKWebView-proof) ----
+  // Buttons are found by GEOMETRY, not by event target: on touchend/pointerup we take the finger position (changedTouches /
+  // clientX,Y) and look for a registered, visible, topmost button whose bounding rect contains it. So it does not matter if
+  // WebKit resolves the target to a child <span>/text node, the overlay, or the canvas, or if click never arrives.
+  // Rules: the press must START on a button and END on the same button (16px slack, <30px travel); the first event of a tap
+  // (pointerup or touchend) fires and the others are deduped by timestamp; click is only a fallback (keyboard, assistive tech,
+  // or a WebView that sends no touch/pointer events) and any click right after a handled tap is swallowed (iOS ghost click).
+  const TAP = window.__cocTap = { last: 0, start: null, downT: 0, reg: new Set() };
+  const LOCK_MS = 350, GHOST_MS = 650, START_SLACK = 6, END_SLACK = 16, MAX_MOVE = 30;
+  function liveRect(el){
+    if (!el || !el.isConnected || el.disabled) return null;
+    if (el.closest('.hidden')) return null;
+    const cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden' || cs.display === 'none' || cs.pointerEvents === 'none') return null;
+    let r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return null;
+    let L = r.left, T = r.top, R = r.right, B = r.bottom;
+    // clip by scrolling / overflow-hidden ancestors (e.g. a scrolled card)
+    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement){
+      const s = getComputedStyle(a);
+      if (s.overflow !== 'visible' || s.overflowY !== 'visible'){
+        const q = a.getBoundingClientRect();
+        L = Math.max(L, q.left); T = Math.max(T, q.top); R = Math.min(R, q.right); B = Math.min(B, q.bottom);
+      }
+    }
+    if (R - L < 2 || B - T < 2) return null;
+    return { left: L, top: T, right: R, bottom: B };
+  }
+  function zOf(el){ // z-index of the outermost positioned ancestor that sets one (decides stacking between screen layers)
+    let z = 0;
+    for (let a = el; a && a !== document.body; a = a.parentElement){
+      const s = getComputedStyle(a); const n = parseInt(s.zIndex, 10);
+      if (s.position !== 'static' && !isNaN(n)) z = n;
+    }
+    return z;
+  }
+  function inR(r, x, y, m){ return !!r && x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m; }
+  function layerAt(x, y){ // the topmost visible full-screen layer (overlay card screen / popup) under the point, if any
+    let best = null, bz = -1e9;
+    document.querySelectorAll('.overlay, #sponsorPop').forEach(function(o){
+      if (o.classList.contains('hidden')) return;
+      const cs = getComputedStyle(o); if (cs.display === 'none' || cs.visibility === 'hidden') return;
+      const r = o.getBoundingClientRect(); if (!inR(r, x, y, 0)) return;
+      const z = zOf(o); if (z >= bz){ bz = z; best = o; }
+    });
+    return best ? { el: best, z: bz } : null;
+  }
+  function hit(x, y, slack){
+    const layer = layerAt(x, y);
+    let best = null, bz = -1e9, area = 1e12;
+    TAP.reg.forEach(function(el){
+      const r = liveRect(el); if (!inR(r, x, y, slack)) return;
+      const z = zOf(el);
+      if (layer && !layer.el.contains(el) && z <= layer.z) return;      // covered by a screen/popup that sits above it
+      const a = (r.right - r.left) * (r.bottom - r.top);
+      if (z > bz || (z === bz && a < area)){ best = el; bz = z; area = a; }
+    });
+    return best;
+  }
+  function fire(el){
+    const now = Date.now();
+    if (now - TAP.last < LOCK_MS) return false;   // the same physical tap already ran an action
+    TAP.last = now; TAP.start = null;
+    try { const a = document.activeElement; if (a && a !== el && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) a.blur(); } catch(_){}
+    try { if (window.__cocGesture) window.__cocGesture(); } catch(_){}
+    try { el.__cocFn && el.__cocFn(); } catch(err){ setTimeout(function(){ throw err; }); }
+    return true;
+  }
+  function begin(x, y, id){
+    const el = hit(x, y, START_SLACK);
+    if (!el) return null;
+    const s = TAP.start;
+    if (!(s && s.el === el && Date.now() - s.t < 120)) TAP.start = { el: el, x: x, y: y, id: id, t: Date.now() };   // pointerdown + touchstart of one tap
+    TAP.downT = Date.now();
+    return el;
+  }
+  function finish(x, y){
+    const s = TAP.start;
+    if (!s) return false;
+    if (Math.abs(x - s.x) > MAX_MOVE || Math.abs(y - s.y) > MAX_MOVE){ TAP.start = null; return true; }
+    const r = liveRect(s.el);
+    if (inR(r, x, y, END_SLACK) || hit(x, y, START_SLACK) === s.el) fire(s.el);
+    return true;
+  }
+  // touch path (iOS / Android WebViews)
+  document.addEventListener('touchstart', function(e){
+    const t = e.changedTouches[0]; if (!t) return;
+    const el = begin(t.clientX, t.clientY, t.identifier);
+    if (el && !el.closest('.levelGrid')) e.preventDefault();      // no focus change, no pan, no synthesized mouse/click (level tiles keep native scrolling)
+  }, { capture: true, passive: false });
+  document.addEventListener('touchmove', function(e){
+    const s = TAP.start; if (!s || s.el.closest('.levelGrid')) return;
+    e.preventDefault();
+  }, { capture: true, passive: false });
+  document.addEventListener('touchend', function(e){
+    const s = TAP.start;
+    if (!s){   // second half of a tap already handled by pointerup: stop iOS from synthesizing a click on what is now under the finger
+      const c = e.changedTouches[0];
+      if (c && Date.now() - TAP.last < GHOST_MS && hit(c.clientX, c.clientY, END_SLACK)) e.preventDefault();
+      return;
+    }
+    let t = null; for (const c of e.changedTouches){ if (s.id == null || c.identifier === s.id){ t = c; break; } }
+    if (!t) return;
+    finish(t.clientX, t.clientY); e.preventDefault();
+  }, { capture: true, passive: false });
+  document.addEventListener('touchcancel', function(e){ if (TAP.start && e.changedTouches[0] && (TAP.start.id == null || e.changedTouches[0].identifier === TAP.start.id)) TAP.start = null; }, true);
+  // pointer path (mouse, pen, and touch on engines where it comes first)
+  document.addEventListener('pointerdown', function(e){
+    if (e.button > 0) return;
+    if (begin(e.clientX, e.clientY, null)){ e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  document.addEventListener('pointerup', function(e){
+    if (!TAP.start) return;
+    finish(e.clientX, e.clientY); e.preventDefault(); e.stopPropagation();
+  }, true);
+  document.addEventListener('pointercancel', function(){ /* WebKit may cancel the pointer but still send touchend: keep TAP.start */ }, true);
+  document.addEventListener('mousedown', function(e){ if (hit(e.clientX, e.clientY, START_SLACK)) e.preventDefault(); }, true);
+  // click: swallow ghosts, otherwise a fallback way to press a registered button
+  document.addEventListener('click', function(e){
+    const now = Date.now();
+    if (now - TAP.last < GHOST_MS){ e.preventDefault(); e.stopPropagation(); return; }
+    let el = null;
+    for (let a = e.target; a && a !== document; a = a.parentNode){ if (TAP.reg.has(a)){ el = a; break; } }
+    if (!el && (e.clientX || e.clientY)) el = hit(e.clientX, e.clientY, 0);
+    if (!el) return;
+    e.preventDefault(); e.stopPropagation();
+    if (!liveRect(el)) return;
+    fire(el);
+  }, true);
+  TAP.hit = hit; TAP.liveRect = liveRect;
   function onTap(el, fn){
     if (!el) return;
-    let last = 0, sx = 0, sy = 0;
-    function fire(e){
-      if (e){ e.preventDefault(); e.stopPropagation(); }
-      const now = Date.now();
-      if (now - last < 350) return;
-      last = now;
-      fn();
-    }
-    el.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
-    el.addEventListener('pointerup', fire);
-    el.addEventListener('touchstart', function(e){ const t0 = e.touches[0]; if (t0){ sx = t0.clientX; sy = t0.clientY; } e.stopPropagation(); }, { passive: true });
-    el.addEventListener('touchend', function(e){
-      const t0 = e.changedTouches[0];
-      if (t0 && Math.abs(t0.clientX - sx) < 14 && Math.abs(t0.clientY - sy) < 14) fire(e);
-    });
-    el.addEventListener('click', fire);
+    el.__cocFn = fn; TAP.reg.add(el);
+    try { el.style.touchAction = 'manipulation'; el.style.webkitTapHighlightColor = 'transparent'; } catch(_){}
   }
   window.cocOnTap = onTap;
   function bindLangBtn(el, l){ onTap(el, function(){ setLang(l); }); }

@@ -13,9 +13,9 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
-<script src="ads-config.js"></script>
-<script src="iap-config.js"></script>
-<script src="sponsor-config.js"></script>
+<script src="ads-config.js?v=50"></script>
+<script src="iap-config.js?v=50"></script>
+<script src="sponsor-config.js?v=50"></script>
 <script>
 try{
   var _l = localStorage.getItem('cocNhay_lang');
@@ -27,7 +27,7 @@ try{
   document.title = _l === 'vi' ? 'Cóc Nhảy Thè Lưỡi 🐸' : 'Frog Jump 🐸';
 }catch(e){ document.documentElement.lang = 'en'; document.documentElement.classList.add('need-lang'); }
 </script>
-<script src="i18n.js"></script>
+<script src="i18n.js?v=50"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -138,7 +138,7 @@ try{
   #start .langSwitch{margin-bottom:2px}
   #start .nameLab{margin-bottom:3px}
   #start #startBest{margin-top:4px!important}
-  #start .sponsorSlot{margin-top:6px;padding:6px 10px 7px}
+  #start .sponsorSlot{margin-top:12px;padding:6px 10px 7px}
   @media (max-height:700px){
     #start .howto{font-size:12px;line-height:1.3}
     #start .howto li{margin:2px 0}
@@ -157,12 +157,27 @@ try{
   #over #againBtn{margin-bottom:0;font-size:17px;padding:9px 12px}
   #over #overBest{margin:6px 0 0;font-size:12px}
   .sponsorSlot{display:block;width:100%;box-sizing:border-box;margin:10px 0 0;padding:8px 10px 9px;border:0;border-radius:12px;background:linear-gradient(#fff8e8,#f3e0b8);box-shadow:0 2px 0 #c9a86a;cursor:pointer;text-align:center;touch-action:manipulation;font:inherit;color:inherit}
+  /* v44: pause button + pause card */
+  #hud.hidden + #pauseBtn{display:none}
+  #pauseBtn::after{content:'';position:absolute;left:-6px;right:-6px;top:-6px;bottom:-6px}
+  #pauseBtn{z-index:25;position:absolute;left:50%;top:calc(env(safe-area-inset-top, 0px) + 8px);transform:translateX(-50%);width:46px;height:46px;min-width:44px;min-height:44px;border:0;border-radius:50%;padding:0;
+    background:rgba(20,70,60,.62);border:2px solid rgba(255,255,255,.75);box-sizing:border-box;color:#fff;font-size:22px;line-height:42px;text-align:center;pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;text-shadow:none}
+  #pauseMenu{z-index:30}
+  #pauseMenu .card{max-width:300px}
+  #pauseMenu .btn{display:block;width:100%;box-sizing:border-box;margin-top:10px;font-size:20px;padding:12px 16px}
   .dlLink{display:block;margin:10px 0 0;text-align:center;font-size:13px;font-weight:800;color:#1f86d6;text-decoration:underline}
   .sponsorSlot:active{transform:translateY(1px);box-shadow:0 1px 0 #c9a86a}
   .sponsorKicker{display:block;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8a6a2a;margin:0 0 3px}
   .sponsorMsg{display:block;font-size:12px;font-weight:800;color:#5a4318;margin:0;line-height:1.35}
   .sponsorSlot .sponsorImg{display:block;max-height:48px;max-width:100%;margin:6px auto 0;border-radius:6px}
-  #over .sponsorSlot{margin-top:8px}
+  #verTag{margin:8px 0 0;text-align:center;font-size:11px;color:#7a8a80;opacity:.75;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  #dbgPanel{position:fixed;left:6px;right:6px;top:calc(env(safe-area-inset-top,0px) + 70px);z-index:99;background:rgba(0,0,0,.82);color:#9f9;font:11px/1.35 ui-monospace,Menlo,monospace;padding:8px 10px;border-radius:10px;pointer-events:none;white-space:pre-wrap}
+  /* v49: the game-over billboard is display-only so a stray or offset tap can never open the sponsor popup instead of "Chơi lại" (the start screen slot stays tappable) */
+  #over .sponsorSlot{pointer-events:none;cursor:default}
+  #over .sponsorSlot{margin-top:16px}
+  #over .card > .btn{margin-top:10px}
+  #over #againBtn{margin-top:16px}
+  #levels .btnRow{margin-top:16px}
   #sponsorPop .card{max-width:340px}
   .sponsorContact a{display:block;margin:10px 0;font-weight:800;color:#1f86d6;font-size:16px;word-break:break-word}
   .sponsorContact a:first-child{margin-top:4px}
@@ -181,6 +196,7 @@ try{
     <div class="pill hidden appOnly" id="coinHud">🔄 0 lượt hồi sinh</div>
   </div>
 </div>
+<button type="button" id="pauseBtn" aria-label="Pause / Tạm dừng">⏸</button>
 <div id="mute">🔊</div>
 <div id="toast" class="pill hidden" style="position:absolute;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 76px);color:#fff;font-weight:800;font-size:15px;text-align:center;max-width:86%;pointer-events:none;background:rgba(20,70,60,.8)"></div>
 
@@ -228,7 +244,17 @@ try{
       <span class="sponsorMsg" data-i18n="sponsorHouse">Chỗ này dành cho quảng cáo của bạn – Liên hệ đặt quảng cáo</span>
       <img class="sponsorImg hidden" alt="">
     </button>
-    <a id="dlLink" class="dlLink hidden" href="download.html" data-i18n="dlLink">⬇️ Tải game cho điện thoại & máy tính</a>
+    <div id="verTag" aria-hidden="true">v53</div>
+    <a id="dlLink" class="dlLink" href="download.html" data-i18n="dlLink">⬇️ Tải game cho điện thoại & máy tính</a>
+  </div>
+</div>
+
+<div id="pauseMenu" class="overlay hidden">
+  <div class="card">
+    <h1 style="font-size:26px" data-i18n="pauseTitle">⏸ Tạm dừng</h1>
+    <button type="button" class="btn" id="resumeBtn" data-i18n="resume">▶️ Chơi tiếp</button>
+    <button type="button" class="btn btn2" id="pauseSoundBtn" data-i18n="soundOn">🔊 Âm thanh: Bật</button>
+    <button type="button" class="btn btnGray" id="homeBtn" data-i18n="goHome">🏠 Về trang chủ</button>
   </div>
 </div>
 
@@ -244,7 +270,7 @@ try{
       <button class="btn btn2" id="restoreBtn" style="font-size:15px;padding:10px" data-i18n="restorePurchases">Khôi phục mua hàng</button>
       <button class="btn btnGray" id="shopBackBtn" style="font-size:15px;padding:10px;flex:1" data-i18n="close">Đóng</button>
     </div>
-    <p class="sub" data-i18n="shopLegal" style="margin-top:10px;font-size:13px">Mua hàng qua Google Play / App Store. Gói hồi sinh dùng một lần (mua lại được). Bất tử mua một lần, gắn với tài khoản cửa hàng, khôi phục được trên máy khác bằng cùng tài khoản.</p>
+    <p class="sub" data-i18n="shopLegal" style="margin-top:10px;font-size:13px">Mua hàng qua cửa hàng ứng dụng trên điện thoại. Gói hồi sinh dùng một lần (mua lại được). Bất tử mua một lần, gắn với tài khoản cửa hàng, khôi phục được trên máy khác bằng cùng tài khoản.</p>
   </div>
 </div>
 
@@ -846,6 +872,7 @@ function spawnBug(x){
 function toWorld(px, py){ return { x: px / S + camX, y: py / S }; }
 function onDown(e){
   if (state !== 'play') return;
+  if (e.target && e.target.closest && e.target.closest('#pauseBtn,#mute,#pauseMenu')) return;
   e.preventDefault();
   audioInit();
   boredT = 0;
@@ -861,6 +888,7 @@ function onDown(e){
 }
 function onUp(e){
   if (state !== 'play') return;
+  if (e.target && e.target.closest && e.target.closest('#pauseBtn,#mute,#pauseMenu')) return;   // HUD buttons never trigger a jump
   e.preventDefault();
   if (charging && !frog.air && !frog.dead){ doJump(); }
   charging = false;
@@ -1518,7 +1546,7 @@ function startGame(seed, startLevel){
 }
 /* v41: reliable taps in iOS WKWebView. The old pointerdown->pointerup-only version lost the tap whenever the finger drifted a
    few px on a scrollable card (browser starts a pan => pointercancel, no pointerup) and never listened to click at all.
-   cocOnTap (i18n.js) runs fn on pointerup, touchend (<14px movement) or click, de-duplicated. */
+   cocOnTap (i18n.js, v50): one document-level engine finds the button by finger position (touchend/pointerup, click fallback), deduped. */
 function bindBtn(el, fn){
   if (!el) return;
   if (window.cocOnTap) { window.cocOnTap(el, fn); return; }
@@ -1538,6 +1566,38 @@ bindBtn($('coinBtn'), () => {
 bindBtn($('shareReviveBtn'), () => { if (window.cocAds && window.cocAds.shareRevive) window.cocAds.shareRevive(); });
 bindBtn($('shopBtn'), () => { if (window.cocShop) window.cocShop.open(); });
 bindBtn($('shopBackBtn'), () => { if (window.cocShop) window.cocShop.close(); });
+
+// ---------- v44: pause / home ----------
+function isPaused(){ const p = $('pauseMenu'); return !!p && NET.mode === 'solo' && !p.classList.contains('hidden'); }
+function paintPause(){
+  const sb = $('pauseSoundBtn'); if (sb) sb.textContent = tr(muted ? 'soundOff' : 'soundOn');
+}
+function openPause(){
+  if (state !== 'play' && state !== 'countdown' && state !== 'spectate') return;
+  if ($('hud').classList.contains('hidden')) return;
+  charging = false; chargeV = 0;
+  paintPause();
+  $('pauseMenu').classList.remove('hidden');
+}
+function closePause(){ $('pauseMenu').classList.add('hidden'); last = performance.now(); }
+function goHome(){
+  // ends the run without a death / revive / game-over; in a race it leaves the room like "Rời phòng"
+  closePause();
+  if (NET.mode === 'solo' && state === 'play' && score > best){ best = score; saveBest(); }
+  netLeave();          // stops networking, state='menu', shows start, hides HUD
+  reset();             // fresh pond scene behind the menu
+  paintStaticLang();
+}
+bindBtn($('pauseBtn'), openPause);
+bindBtn($('resumeBtn'), closePause);
+bindBtn($('homeBtn'), goHome);
+bindBtn($('pauseSoundBtn'), () => { $('mute').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); paintPause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play' && NET.mode === 'solo') openPause(); });
+window.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' && e.key !== 'p' && e.key !== 'P') return;
+  if (!$('pauseMenu').classList.contains('hidden')) closePause(); else openPause();
+});
+
 bindBtn($('buyReviveBtn'), () => { if (window.cocShop) window.cocShop.buy('revive2'); });
 bindBtn($('buyImmortalBtn'), () => { if (window.cocShop) window.cocShop.buy('immortal'); });
 bindBtn($('restoreBtn'), () => { if (window.cocShop) window.cocShop.restore(false); });
@@ -1614,7 +1674,8 @@ function tryReviveFromAd(){
   window.cocAds.showRewarded().then(ok => {
     btn.disabled = false;
     if (window.cocAds.paintReviveBtns) window.cocAds.paintReviveBtns();
-    if (ok) reviveFrog(tr('keepGoing'));
+    if (ok === 'fallback'){ toast(tr('adFallbackRevive')); reviveFrog(tr('keepGoing')); }
+    else if (ok) reviveFrog(tr('keepGoing'));
     else toast(tr('adNotFinished'));
   }).catch(() => { btn.disabled = false; if (window.cocAds.paintReviveBtns) window.cocAds.paintReviveBtns(); toast(tr('adLoadFail')); });
 }
@@ -1639,6 +1700,7 @@ window.reviveFrog = reviveFrog;
 $('startBest').textContent = tr('best', { n: best });
 function paintStaticLang(){
   lastHUD = '';
+  try { paintPause(); } catch(e){}
   if ($('startBest')) $('startBest').textContent = tr('best', { n: best });
   paintOverVs();
   if (typeof updateHUD === 'function') updateHUD();
@@ -1669,7 +1731,7 @@ function savePlayerName(){
 function frogLabel(){ const n = rawPlayerName(); return n ? tr('frogTag', { name: n }) : tr('frogTagEmpty'); }
 try { $('nameIn').value = localStorage.getItem('cocNhay_name') || ''; } catch(e){}
 function myName(){ const n = cleanName($('nameIn').value); savePlayerName(); const d = defaultName(); return (n === d || n === 'Cóc' || n === 'Frog') ? d + ' ' + (10 + Math.floor(Math.random()*89)) : n; }
-const OVERLAYS = ['langPick', 'start', 'joinPanel', 'lobby', 'mpOver', 'over', 'shop', 'levels'];
+const OVERLAYS = ['langPick', 'start', 'joinPanel', 'lobby', 'mpOver', 'over', 'shop', 'levels', 'pauseMenu'];
 function showOnly(id){ for (const o of OVERLAYS) $(o).classList.toggle('hidden', o !== id); const sp = $('sponsorPop'); if (sp && id !== 'sponsorPop') sp.classList.add('hidden'); }
 window.showOnly = showOnly;
 function toast(t){ const el = $('toast'); el.textContent = t; el.classList.remove('hidden'); toastT = 3.2; }
@@ -1682,7 +1744,7 @@ function netCleanup(){
   if (NET.tick) clearInterval(NET.tick);
   NET.tick = null;
   try { if (NET.peer) NET.peer.destroy(); } catch(e){}
-  NET.peer = null; NET.conns = {}; NET.hostConn = null;
+  NET.peer = null; NET.conns = {}; NET.hostConn = null; NET.hostDownSince = 0; NET.hostRevive = 0; releaseWake();
 }
 function netLeave(stayOnPanel){
   netCleanup();
@@ -1700,21 +1762,57 @@ function hostCreate(retry){
   NET.started = false; NET.ended = false;
   showOnly('lobby'); $('lobbyCode').textContent = '····'; $('lobbyMsg').textContent = tr('creatingRoom');
   $('startRaceBtn').classList.remove('hidden'); $('lobbyHint').classList.remove('hidden'); $('lobbyList').innerHTML = '';
-  const peer = new Peer(PEER_PREFIX + NET.code.toLowerCase(), { debug: 0 });
+  NET.hostToken = 'h' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+  const peer = new Peer(PEER_PREFIX + NET.code.toLowerCase(), { debug: 0, token: NET.hostToken });
   NET.peer = peer;
+  bindHostPeer(peer, retry);
+  NET.tick = setInterval(netTick, 100);
+}
+// v48: the host peer is (re)bindable so the room survives iOS suspending the page (e.g. while the host is in Zalo sending the invite)
+function bindHostPeer(peer, retry){
   peer.on('open', () => {
-    NET.me = 'host'; NET.players = { host: newPlayer('host', NET.myName, 0) };
-    setLobbyCode(NET.code); $('lobbyMsg').textContent = tr('waitingFriends'); renderLobby();
+    NET.hostRevive = 0; NET.hostDownSince = 0;
+    if (!NET.me){
+      NET.me = 'host'; NET.players = { host: newPlayer('host', NET.myName, 0) };
+      setLobbyCode(NET.code); $('lobbyMsg').textContent = tr('waitingFriends'); renderLobby();
+    } else if (!NET.started){ renderLobby(); broadcastLobby(); }
+    acquireWake();
   });
   peer.on('connection', conn => hostOnConn(conn));
   peer.on('error', err => {
-    if (err.type === 'unavailable-id' && !NET.me && (retry || 0) < 4){ hostCreate((retry || 0) + 1); return; }
+    if (NET.peer !== peer) return;
+    if (err.type === 'unavailable-id'){
+      if (NET.me){ NET.hostDownSince = NET.hostDownSince || Date.now(); return; }   // our old registration has not expired yet: tick() retries
+      if ((retry || 0) < 4){ hostCreate((retry || 0) + 1); return; }
+    }
     if (err.type === 'peer-unavailable') return;
+    if (NET.me){ NET.hostDownSince = NET.hostDownSince || Date.now(); return; }       // keep the room alive and keep retrying quietly
     $('lobbyMsg').textContent = tr('connError', { err: friendlyErr(err) });
   });
-  peer.on('disconnected', () => { try { if (NET.peer === peer && !peer.destroyed) peer.reconnect(); } catch(e){} });
-  NET.tick = setInterval(netTick, 100);
+  peer.on('disconnected', () => { NET.hostDownSince = NET.hostDownSince || Date.now(); try { if (NET.peer === peer && !peer.destroyed) peer.reconnect(); } catch(e){} });
+  peer.on('close', () => { if (NET.peer === peer && NET.mode === 'host'){ NET.hostDownSince = NET.hostDownSince || Date.now(); } });
 }
+function hostRevive(force){
+  if (NET.mode !== 'host' || !NET.me || !NET.peer || !NET.code) return;
+  const p = NET.peer;
+  if (p.destroyed){
+    const np = new Peer(PEER_PREFIX + NET.code.toLowerCase(), { debug: 0, token: NET.hostToken });
+    NET.peer = np; bindHostPeer(np, 0); return;
+  }
+  if (p.disconnected || !p.open || force){
+    try { p.reconnect(); } catch(e){
+      try { p.destroy(); } catch(_){}
+      const np = new Peer(PEER_PREFIX + NET.code.toLowerCase(), { debug: 0, token: NET.hostToken });
+      NET.peer = np; bindHostPeer(np, 0);
+    }
+  }
+}
+let wakeLock = null;
+function acquireWake(){ try { if (navigator.wakeLock && !wakeLock && NET.mode === 'host'){ navigator.wakeLock.request('screen').then(l => { wakeLock = l; l.addEventListener('release', () => { wakeLock = null; }); }, () => {}); } } catch(e){} }
+function releaseWake(){ try { if (wakeLock) wakeLock.release(); } catch(e){} wakeLock = null; }
+document.addEventListener('visibilitychange', () => { if (!document.hidden){ hostRevive(false); acquireWake(); } });
+window.addEventListener('pageshow', () => hostRevive(false));
+window.addEventListener('online', () => hostRevive(true));
 function hostOnConn(conn){
   conn.on('open', () => {
     if (NET.mode !== 'host') { conn.close(); return; }
@@ -1781,19 +1879,38 @@ function clientJoin(){
   jm.style.color = '#4a7a5c'; jm.textContent = tr('connectingRoom', { code: code });
   const peer = new Peer({ debug: 0 });
   NET.peer = peer;
-  const failT = setTimeout(() => { if (NET.peer === peer && !NET.me){ jm.style.color = '#c0392b'; jm.textContent = tr('joinFail', { code: code }); netLeave(true); } }, 15000);
-  peer.on('open', () => {
+  // v48: keep trying for a while. The host may be in another app (iOS suspends the page) and comes back within seconds.
+  const t0 = Date.now(); let tries = 0, lastWhy = '', gone = false;
+  const fail = () => {
+    if (gone) return; gone = true; clearInterval(retryT);
+    if (NET.peer !== peer || NET.me) return;
+    jm.style.color = '#c0392b'; jm.textContent = lastWhy === 'nopeer' ? tr('roomNotFound', { code: code }) : tr('joinFail', { code: code });
+    netLeave(true);
+  };
+  const attempt = () => {
+    if (gone || NET.peer !== peer || NET.me || peer.destroyed || !peer.open) return;
+    { const oc = NET.hostConn; NET.hostConn = null; try { if (oc) oc.close(); } catch(e){} }
+    tries++; lastWhy = '';
     const conn = peer.connect(PEER_PREFIX + code.toLowerCase(), { reliable: true, serialization: 'json', metadata: { name: NET.myName } });
-    NET.hostConn = conn;
+    NET.hostConn = conn; NET.attemptAt = Date.now();
     conn.on('open', () => { NET.lastHost = Date.now(); });
-    conn.on('data', d => clientOnData(d));
-    conn.on('close', () => clientLost());
-    conn.on('error', () => clientLost());
-  });
+    conn.on('data', d => { if (NET.hostConn === conn) clientOnData(d); });
+    conn.on('close', () => { if (NET.hostConn === conn) clientLost(); });
+    conn.on('error', () => { if (NET.hostConn === conn) clientLost(); });
+    if (tries > 1){ jm.style.color = '#4a7a5c'; jm.textContent = tr('connectingRetry', { code: code, n: tries }); }
+  };
+  const retryT = setInterval(() => {
+    if (gone || NET.me){ clearInterval(retryT); return; }
+    const el = Date.now() - t0;
+    if (el > (lastWhy === 'nopeer' ? 20000 : 45000)){ fail(); return; }
+    const c = NET.hostConn;
+    if (peer.open && (!c || !c.open) && Date.now() - (NET.attemptAt || 0) > (lastWhy === 'nopeer' ? 3000 : 8000)) attempt();
+  }, 1000);
+  peer.on('open', () => attempt());
   peer.on('error', err => {
-    if (NET.peer !== peer) return;
-    if (err.type === 'peer-unavailable'){ clearTimeout(failT); jm.style.color = '#c0392b'; jm.textContent = tr('roomNotFound', { code: code }); netLeave(true); return; }
-    if (!NET.me){ jm.style.color = '#c0392b'; jm.textContent = tr('connError', { err: friendlyErr(err) }); }
+    if (NET.peer !== peer || gone) return;
+    if (err.type === 'peer-unavailable'){ lastWhy = 'nopeer'; return; }   // maybe the host is only reconnecting: retried above, then reported
+    if (!NET.me){ lastWhy = 'net'; if (err.type !== 'network' && err.type !== 'socket-error' && err.type !== 'server-error' && err.type !== 'socket-closed'){ gone = true; clearInterval(retryT); jm.style.color = '#c0392b'; jm.textContent = tr('connError', { err: friendlyErr(err) }); netLeave(true); } }
   });
   peer.on('disconnected', () => { try { if (NET.peer === peer && !peer.destroyed) peer.reconnect(); } catch(e){} });
   NET.tick = setInterval(netTick, 100);
@@ -1871,6 +1988,8 @@ function netTick(){
       hostCheckEnd();
     } else if (now - NET.lastLobby > 1000) broadcastLobby();
     for (const id in NET.conns){ const p = NET.players[id]; if (p && now - p.seen > 10000) hostDrop(id); }
+    const hp = NET.peer;
+    if (hp && NET.me && (hp.disconnected || hp.destroyed || !hp.open) && now - (NET.hostRevive || 0) > 3000){ NET.hostRevive = now; hostRevive(false); if (!NET.started) $('lobbyMsg').textContent = tr('hostReconnecting'); }
   } else if (NET.mode === 'client'){
     const c = NET.hostConn;
     if (c && c.open){ const st = myState(); try { c.send(st); } catch(e){} }
@@ -1960,7 +2079,7 @@ function handleRoomLink(){
   if (!room && location.hash) room = (location.hash.match(/room=([A-Za-z0-9]{4})/) || [])[1] || '';
   const c = room ? extractCode(room) : '';
   if (c.length !== 4) return;
-  try { history.replaceState(null, '', location.pathname); } catch(e){}
+  setTimeout(() => { try { history.replaceState(null, '', location.pathname); } catch(e){} }, 8000);
   openJoin(c, true);
 }
 function renderLobby(){
@@ -2311,10 +2430,10 @@ function drawBankSign(){
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#8a6a2a';
   ctx.font = 'bold 10px system-ui,sans-serif';
-  ctx.fillText(tr('adLabel'), 0, by + 13);
+  const _al = tr('adLabel'); ctx.fillText(_al === 'adLabel' ? 'Quảng cáo · Ad' : _al, 0, by + 13);
   ctx.fillStyle = '#4a3514';
   ctx.font = 'bold 12px system-ui,sans-serif';
-  const msg = String(tr('sponsorSign') || '');
+  let msg = String(tr('sponsorSign') || ''); if (msg === 'sponsorSign') msg = 'Your ad here';
   ctx.fillText(msg.length > 22 ? msg.slice(0, 21) + '…' : msg, 0, by + 32);
   ctx.restore();
 }
@@ -3209,7 +3328,7 @@ let last = performance.now();
 function loop(now){
   let dt = (now - last) / 1000; last = now;
   if (dt > 1/30) dt = 1/30;
-  if (dt > 0) update(dt);
+  if (dt > 0 && !isPaused()) update(dt);
   render();
   if (state === 'over'){
     if (!$('over').classList.contains('hidden') && myDeath) drawDeathArt($('overArt'), myDeath.kind, myDeath.bee, myPal());
@@ -3227,14 +3346,90 @@ if (requestedMan() && !(new URLSearchParams(location.search).get('room')) && !(d
 requestAnimationFrame(loop);
 
 // test hook
-window.__coc = { get state(){ return state; }, get score(){ return score; }, get frog(){ return frog; }, get bugs(){ return bugs; }, get camX(){ return camX; }, get S(){ return S; }, get combo(){ return combo; }, get pads(){ return pads; }, get crocs(){ return crocs; }, get maxCombo(){ return maxCombo; }, get net(){ return NET; }, get level(){ return curLevel; }, get raceSeed(){ return raceSeed; }, extractCode(t){ return extractCode(t); }, showMp(res, me){ NET.mode = "host"; NET.me = me || (res[0]&&res[0].id); NET.ended = true; showResults(res); }, kill(k, why){ crocs.forEach(c => { c.kind = k; c.peekIn = 99; c.state = 'swim'; c.rise = 0; }); die(why || 'water'); },
+window.__coc = { get mp(){ return NET.mode; }, get state(){ return state; }, get score(){ return score; }, get frog(){ return frog; }, get bugs(){ return bugs; }, get camX(){ return camX; }, get S(){ return S; }, get combo(){ return combo; }, get pads(){ return pads; }, get crocs(){ return crocs; }, get maxCombo(){ return maxCombo; }, get net(){ return NET; }, get level(){ return curLevel; }, get raceSeed(){ return raceSeed; }, extractCode(t){ return extractCode(t); }, showMp(res, me){ NET.mode = "host"; NET.me = me || (res[0]&&res[0].id); NET.ended = true; showResults(res); }, kill(k, why){ crocs.forEach(c => { c.kind = k; c.peekIn = 99; c.state = 'swim'; c.rise = 0; }); die(why || 'water'); },
   forceGameOver(kind){ myDeath = setDeathText(kind || 'snake', false); gameOver(); }, frogLabel, savePlayerName, startGame, gotoLevel(l){ return gotoLevel(l); }, startAtLevel, reviveAtLevel, paintLevelSelect, get padT(){ return padT; }, get padTMax(){ return padTMax; }, get raceT(){ return raceT; }, jumpTimeFor, levelOf, heronPhase, critLethal, critX, get amb(){ return { started: AMB.started, events: AMB.events, ctx: AC ? AC.state : 'none', gain: AMB.gain ? AMB.gain.gain.value : -1, level: ambLevel() }; } };
 })();
 </script>
-<script src="ads.js"></script>
-<script src="shop.js"></script>
-<script src="sponsor.js"></script>
+<script src="ads.js?v=50"></script>
+<script src="shop.js?v=50"></script>
+<script src="sponsor.js?v=50"></script>
 <script>(function(){try{var n=window.Capacitor&&typeof window.Capacitor.isNativePlatform==="function"&&window.Capacitor.isNativePlatform();if(n||window.cocDesktop||/Electron\//.test(navigator.userAgent)){var a=document.getElementById("dlLink");if(a)a.remove();}}catch(e){}})();</script>
-<script>if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+<script>
+/* v45: always run the latest version. (1) service worker is network-first and skipWaiting/claims; (2) when a new SW takes over we reload
+   once (never in the middle of a run); (3) version.json is polled on load and whenever the app comes back to the foreground; if it
+   differs from APP_VERSION we unregister the SW, clear caches and open a unique URL (?r=...) that no HTTP/CDN cache can hold. */
+(function(){
+  const APP_VERSION = '53';
+  window.APP_VERSION = APP_VERSION;
+  if (!/^https?:$/.test(location.protocol)) return;
+  let pending = false, done = false;
+  /* v48: never reload while a room is open or being joined (hosting, lobby, race, join form): a reload destroys the host's room and the joiner's invite. */
+  const playing = () => { try {
+    const c = window.__coc, s = c && c.state;
+    if (s === 'play' || s === 'countdown' || s === 'spectate') return true;
+    if (c && c.mp && c.mp !== 'solo') return true;
+    for (const id of ['joinPanel', 'lobby', 'mpOver']){ const el = document.getElementById(id); if (el && !el.classList.contains('hidden')) return true; }
+    return false; } catch(e){ return false; } };
+  function reloadNow(){
+    if (done) return; done = true;
+    try { sessionStorage.setItem('cocUpd', APP_VERSION + ':' + Date.now()); } catch(e){}
+    const go = () => { const u = new URL(location.href); u.searchParams.set('r', String(Date.now())); location.replace(u.toString()); };
+    const p = [];
+    try { if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) p.push(navigator.serviceWorker.getRegistrations().then(rs => Promise.all(rs.map(r => r.update().catch(() => {}))))); } catch(e){}
+    try { if (window.caches) p.push(caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k))))); } catch(e){}
+    Promise.all(p).then(go, go); setTimeout(go, 2500);
+  }
+  function requestReload(){ pending = true; tick(); }
+  function tick(){ if (pending && !done && !playing()) reloadNow(); }
+  setInterval(tick, 2000);
+  function recentlyReloaded(){ try { const s = sessionStorage.getItem('cocUpd') || ''; const p = s.split(':'); return p[0] === APP_VERSION && Date.now() - (+p[1] || 0) < 60000; } catch(e){ return false; } }
+  function check(){
+    if (recentlyReloaded()) return;
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.v && String(j.v) !== APP_VERSION) requestReload(); }).catch(() => {});
+  }
+  check();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  window.addEventListener('pageshow', e => { if (e.persisted) check(); });
+  if ('serviceWorker' in navigator){
+    const hadCtl = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js?v=50').then(reg => { try { reg.update(); } catch(e){} }).catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtl && !recentlyReloaded()) requestReload(); });
+  }
+})();
+</script>
+<script>
+/* v49: on-device diagnostics. Press and hold the small "v49" tag on the start screen for ~1 s to toggle a panel showing the viewport,
+   safe-area values and where the last touch landed (so a taps-land-in-the-wrong-place problem in the native WebView can be seen at once). */
+(function(){
+  const tag = document.getElementById('verTag'); if (!tag) return;
+  let panel = null, last = null, on = false;
+  const idOf = e => e ? (e.id || (e.className && String(e.className).split(' ')[0]) || e.tagName) : 'none';
+  function probe(){ const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'; document.body.appendChild(d); const c = getComputedStyle(d); const r = [c.paddingTop, c.paddingRight, c.paddingBottom, c.paddingLeft].join('/'); d.remove(); return r; }
+  function paint(){
+    if (!panel) return;
+    const vv = window.visualViewport || {}; const c = window.__coc || {};
+    let t = 'Cóc Nhảy ' + (window.APP_VERSION || '?') + (window.__cocAdsNative ? ' · native' : ' · web') + '\n';
+    t += 'inner ' + innerWidth + 'x' + innerHeight + '  client ' + document.documentElement.clientWidth + 'x' + document.documentElement.clientHeight + '  screen ' + screen.width + 'x' + screen.height + '\n';
+    t += 'visualViewport ' + Math.round(vv.width || 0) + 'x' + Math.round(vv.height || 0) + ' off(' + Math.round(vv.offsetLeft || 0) + ',' + Math.round(vv.offsetTop || 0) + ') page(' + Math.round(vv.pageLeft || 0) + ',' + Math.round(vv.pageTop || 0) + ') scale ' + (vv.scale || 1) + '\n';
+    t += 'scroll(' + Math.round(scrollX) + ',' + Math.round(scrollY) + ')  safe-area T/R/B/L ' + probe() + '\n';
+    t += 'state ' + c.state + '  mp ' + c.mp + '\n';
+    if (last){ t += 'last ' + last.type + ' client(' + Math.round(last.x) + ',' + Math.round(last.y) + ') screen(' + Math.round(last.sx) + ',' + Math.round(last.sy) + ') target=' + last.target + ' atPoint=' + last.atPoint + (last.target !== last.atPoint ? '  <-- MISMATCH' : ''); }
+    else t += 'touch the screen to see where taps land';
+    const al = window.__cocAdsLog;
+    if (al && al.length){ t += '\nads ' + al.slice(-6).map(function(x){ return x.msg; }).join(' | '); }
+    panel.textContent = t;
+  }
+  function rec(e){ const p = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e; last = { type: e.type, x: p.clientX, y: p.clientY, sx: p.screenX, sy: p.screenY, target: idOf(e.target), atPoint: idOf(document.elementFromPoint(p.clientX, p.clientY)) }; paint(); }
+  function toggle(){
+    on = !on;
+    if (on){ panel = document.createElement('div'); panel.id = 'dbgPanel'; document.body.appendChild(panel); ['pointerdown', 'touchstart', 'click'].forEach(n => document.addEventListener(n, rec, true)); paint(); }
+    else { ['pointerdown', 'touchstart', 'click'].forEach(n => document.removeEventListener(n, rec, true)); if (panel) panel.remove(); panel = null; }
+  }
+  let hold = 0;
+  tag.addEventListener('pointerdown', () => { clearTimeout(hold); hold = setTimeout(toggle, 900); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => tag.addEventListener(n, () => clearTimeout(hold)));
+  window.addEventListener('resize', paint);
+})();
+</script>
 </body>
 </html>

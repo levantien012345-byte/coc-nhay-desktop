@@ -5,6 +5,7 @@
   const tr = (k, v) => window.t ? window.t(k, v) : k;
   const KEY_C = 'cocNhay_coins', KEY_R = 'cocNhay_revives', KEY_I = 'cocNhay_immortal';
   let coins = 0, revives = 0, immortal = false, IAP = null, prices = {};
+  let productsReady = false, productsPromise = null;
 
   function testImmortal(){
     if (isNative) return null;   // test hook is web-only: never lets a store build skip the purchase
@@ -60,6 +61,22 @@
   }
   function showAppOnly(){ document.querySelectorAll('.appOnly').forEach(el => el.classList.remove('hidden')); }
 
+  async function loadProducts(){
+    const C = window.IAP_CONFIG || {};
+    const TYPE = window.__CocIAP && window.__CocIAP.PURCHASE_TYPE;
+    const ids = [C.revive2 && C.revive2.id, C.immortal && C.immortal.id, C.coins10 && C.coins10.id].filter(Boolean);
+    if (!IAP || !ids.length) return;
+    const r = await IAP.getProducts({ productIdentifiers: ids, productType: TYPE && TYPE.INAPP });
+    (r.products || []).forEach(p => { prices[p.productIdentifier || p.identifier] = p.priceString || p.localizedPrice || p.price || ''; });
+    productsReady = !!(r.products && r.products.length);
+  }
+  async function ensureProducts(){
+    if (productsReady) return;
+    if (productsPromise){ try { await productsPromise; } catch(e){} }
+    if (!productsReady){
+      try { await loadProducts(); } catch(e){}
+    }
+  }
   async function init(){
     load(); paint();
     if (!isNative) return;
@@ -69,13 +86,9 @@
         await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'iap-native.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
       }
       IAP = window.__CocIAP && window.__CocIAP.NativePurchases;
-      const TYPE = window.__CocIAP && window.__CocIAP.PURCHASE_TYPE;
       const C = window.IAP_CONFIG || {};
-      const ids = [C.revive2 && C.revive2.id, C.immortal && C.immortal.id, C.coins10 && C.coins10.id].filter(Boolean);
-      if (IAP && ids.length){
-        const r = await IAP.getProducts({ productIdentifiers: ids, productType: TYPE && TYPE.INAPP });
-        (r.products || []).forEach(p => { prices[p.productIdentifier || p.identifier] = p.priceString || p.localizedPrice || p.price || ''; });
-      }
+      productsPromise = loadProducts();
+      try { await productsPromise; } catch(e){ productsPromise = null; }
       const rb = $('buyReviveBtn'); if (rb && C.revive2) rb.textContent = tr('productRevive2') + ' — ' + (prices[C.revive2.id] || C.revive2.fallbackPrice);
       // immortal button label is set in paint()
       await restore(true);
@@ -86,6 +99,7 @@
     const C = window.IAP_CONFIG || {};
     const item = C[kind]; if (!item) return;
     if (!isNative || !IAP){ if (window.toast) window.toast(tr('buyAppOnly')); return; }
+    await ensureProducts();
     try {
       const TYPE = window.__CocIAP.PURCHASE_TYPE;
       const tx = await IAP.purchaseProduct({ productIdentifier: item.id, productType: TYPE && TYPE.INAPP, isConsumable: item.type === 'consumable' });
@@ -132,7 +146,7 @@
     immortal(){ return isImmortal(); },
     spend(n){ n = n || 1; if (revives < n) return false; revives -= n; save(); paint(); return true; },
     paint, buy, restore,
-    open(){ if (window.showOnly) window.showOnly('shop'); paint(); },
+    open(){ if (window.showOnly) window.showOnly('shop'); paint(); if (isNative && IAP && !productsReady) ensureProducts().then(paint); },
     close(){ if (window.showOnly) window.showOnly('start'); }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

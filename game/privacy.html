@@ -32,5 +32,24 @@
 <p><strong>In-app purchases:</strong> the Google Play and App Store apps may offer a consumable revive pack (com.tien.cocnhay.revive2, two stored revives) and a one-time Immortal unlock (com.tien.cocnhay.immortal), billed by Apple or Google. A legacy coin pack (com.tien.cocnhay.coins10) is converted into stored revives if already owned. We do not receive your card number or payment details; the store handles payment under its own policy. Revive balance and Immortal status are saved only on your device. Consumable packs are not restored; Immortal is tied to your store account/device and can be restored. The website has no purchases and no AdMob ads.</p>
 <p>You can limit personalized ads in your device settings (iOS App Tracking Transparency; Android ads settings).</p>
 <p>Privacy contact: the Cóc Nhảy publisher (Lê Văn Tiến), email <a href="mailto:lvtiend19d02a2023@gmail.com">lvtiend19d02a2023@gmail.com</a>, or via <a href="https://tien-coc-nhay.deed.page/">tien-coc-nhay.deed.page</a>.</p>
+
+<script>
+(function(){
+  try {
+    var nativeIos = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.getPlatform && Capacitor.getPlatform() === 'ios');
+    if (!nativeIos) return;
+    document.querySelectorAll('p').forEach(function(el){
+      var s = el.innerHTML;
+      s = s.replace(/Google Play và App Store/g, 'App Store');
+      s = s.replace(/Google Play and App Store/g, 'App Store');
+      s = s.replace(/cửa hàng của Apple hoặc Google/g, 'App Store');
+      s = s.replace(/billed by Apple or Google/g, 'billed by Apple');
+      s = s.replace(/; Android: Tùy chọn quảng cáo/g, '');
+      s = s.replace(/; Android ads settings/g, '');
+      el.innerHTML = s;
+    });
+  } catch(e){}
+})();
+</script>
 </body>
 </html>
