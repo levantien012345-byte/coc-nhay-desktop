@@ -67,6 +67,26 @@ jobs:
           COC_SHOT="$PWD/qa/ci-windows" "$EXE" || true
           cat qa/ci-windows-info.json || true
 
+      - name: Launch diagnostics (macOS)
+        if: matrix.name == 'macos' && github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        run: |
+          mkdir -p qa
+          try(){
+            L=$1; shift; rm -f qa/$L-info.json
+            (COC_SHOT=$PWD/qa/$L "$@" > qa/$L-out.txt 2>&1 & P=$!; for i in $(seq 1 25); do [ -f qa/$L-info.json ] && break; kill -0 $P 2>/dev/null || break; sleep 1; done; kill $P 2>/dev/null || true)
+            if [ -f qa/$L-info.json ]; then echo "RESULT $L: OK"; else echo "RESULT $L: CRASH"; fi
+          }
+          binof(){ A=$(ls -d "$1"/*.app | head -1); echo "$A/Contents/MacOS/$(ls "$A/Contents/MacOS" | head -1)"; }
+          try universal "$(binof dist/mac-universal)"
+          npx electron-builder --mac dir --universal --publish never -c.productName="Coc Nhay - Frog Jump" -c.directories.output=dist-ascii > qa/ascii-build.txt 2>&1 || { echo "ascii build failed"; tail -15 qa/ascii-build.txt; }
+          ls dist-ascii || true
+          try ascii-universal "$(binof dist-ascii/mac-universal)"
+          npx electron-builder --mac dir --arm64 --publish never -c.directories.output=dist-arm > qa/arm-build.txt 2>&1 || { echo "arm64 build failed"; tail -15 qa/arm-build.txt; }
+          try arm64-unicode "$(binof dist-arm/mac-arm64)"
+          sleep 15
+          cp ~/Library/Logs/DiagnosticReports/*.ips qa/ 2>/dev/null || true
+          ls qa
       - uses: actions/upload-artifact@v4
         with:
           name: installers-${{ matrix.name }}
