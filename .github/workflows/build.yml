@@ -79,10 +79,11 @@ jobs:
           }
           binof(){ A=$(ls -d "$1"/*.app | head -1); echo "$A/Contents/MacOS/$(ls "$A/Contents/MacOS" | head -1)"; }
           try universal "$(binof dist/mac-universal)"
-          npx electron-builder --mac dir --arm64 --publish never -c.mac.identity=null -c.afterSign=null -c.directories.output=dist-arm > /dev/null 2>&1 || echo "arm64 dir build failed"
-          try arm64-asar "$(binof dist-arm/mac-arm64)"
-          npx electron-builder --mac dir --arm64 --publish never -c.mac.identity=null -c.afterSign=null -c.asar=false -c.directories.output=dist-arm-noasar > /dev/null 2>&1 || echo "noasar build failed"
-          try arm64-noasar "$(binof dist-arm-noasar/mac-arm64)"
+          npx electron-builder --mac dir --universal --publish never -c.productName="Coc Nhay - Frog Jump" -c.directories.output=dist-ascii > qa/ascii-build.txt 2>&1 || { echo "ascii build failed"; tail -15 qa/ascii-build.txt; }
+          ls dist-ascii || true
+          try ascii-universal "$(binof dist-ascii/mac-universal)"
+          npx electron-builder --mac dir --arm64 --publish never -c.directories.output=dist-arm > qa/arm-build.txt 2>&1 || { echo "arm64 build failed"; tail -15 qa/arm-build.txt; }
+          try arm64-unicode "$(binof dist-arm/mac-arm64)"
           sleep 15
           cp ~/Library/Logs/DiagnosticReports/*.ips qa/ 2>/dev/null || true
           ls qa
