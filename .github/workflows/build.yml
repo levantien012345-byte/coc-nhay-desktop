@@ -72,20 +72,30 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p qa
-          echo "--- unpackaged electron from source"
-          (COC_SHOT=$PWD/qa/src-macos npx electron . > qa/src-out.txt 2>&1 & P=$!; for i in $(seq 1 30); do [ -f qa/src-macos-info.json ] && break; kill -0 $P 2>/dev/null || break; sleep 1; done; kill $P 2>/dev/null || true)
-          cat qa/src-macos-info.json || { echo "no info"; head -40 qa/src-out.txt; }
-          echo "--- packaged app via open (LaunchServices)"
-          APP=$(ls -d dist/mac-universal/*.app | head -1)
-          xattr -cr "$APP" || true
-          COC_SHOT=$PWD/qa/open-macos open -W --env COC_SHOT=$PWD/qa/open-macos "$APP" & sleep 20; cat qa/open-macos-info.json || echo "no info via open"
-          pkill -f "Frog Jump" || true
-          echo "--- packaged binary, logging"
-          BIN="$APP/Contents/MacOS/$(ls "$APP/Contents/MacOS" | head -1)"
-          ("$BIN" --enable-logging=stderr --v=1 > qa/bin-out.txt 2>&1 & P=$!; sleep 15; kill $P 2>/dev/null || true); head -80 qa/bin-out.txt
-          sleep 5; echo "--- crash reports"; ls -lt ~/Library/Logs/DiagnosticReports/ | head -5
-          f=$(ls -t ~/Library/Logs/DiagnosticReports/*.ips 2>/dev/null | head -1); [ -n "$f" ] && head -c 5000 "$f"
-          echo "--- unified log"; log show --last 2m --style compact --predicate 'process CONTAINS "Frog" OR eventMessage CONTAINS "Frog Jump"' 2>/dev/null | tail -40
+          ls dist
+          try(){ # $1 label, rest = command
+            local L=$1; shift; rm -f qa/$L-info.json
+            (COC_SHOT=$PWD/qa/$L "$@" > qa/$L-out.txt 2>&1 & P=$!; for i in $(seq 1 25); do [ -f qa/$L-info.json ] && break; kill -0 $P 2>/dev/null || break; sleep 1; done; kill $P 2>/dev/null || true)
+            if [ -f qa/$L-info.json ]; then echo "RESULT $L: OK"; else echo "RESULT $L: CRASH/NO-INFO"; tail -5 qa/$L-out.txt; fi
+          }
+          for d in mac-universal mac-universal-arm64-temp mac-universal-x64-temp; do
+            APP=$(ls -d dist/$d/*.app 2>/dev/null | head -1); [ -z "$APP" ] && continue
+            BIN="$APP/Contents/MacOS/$(ls "$APP/Contents/MacOS" | head -1)"
+            try "$d" "$BIN"
+            try "$d-nosandbox" "$BIN" --no-sandbox
+          done
+          sleep 8
+          f=$(ls -t ~/Library/Logs/DiagnosticReports/*.ips 2>/dev/null | head -1)
+          [ -n "$f" ] && cp "$f" qa/last-crash.ips && python3 - "$f" <<'PY'
+          import json,sys
+          t=open(sys.argv[1]).read(); body=json.loads(t[t.index('\n')+1:])
+          imgs=body.get('usedImages',[])
+          th=body['threads'][body.get('faultingThread',0)]
+          print('exception',body.get('exception'),'asi',json.dumps(body.get('asi'))[:1500])
+          for fr in th['frames'][:25]:
+              im=imgs[fr['imageIndex']] if fr.get('imageIndex') is not None and fr['imageIndex']<len(imgs) else {}
+              print(im.get('name','?'), fr.get('symbol','?'), fr.get('imageOffset'))
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: installers-${{ matrix.name }}
