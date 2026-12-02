@@ -94,6 +94,6 @@
     "dmg": {
       "title": "Coc Nhay - Frog Jump"
     },
-    "afterPack": "build/adhoc-sign.js"
+    "afterSign": "build/adhoc-sign.js"
   }
 }
