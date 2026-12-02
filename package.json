@@ -88,13 +88,12 @@
       ],
       "icon": "build/icon.png",
       "category": "public.app-category.games",
-      "identity": "-",
-      "artifactName": "CocNhay-macOS-universal.${ext}",
-      "hardenedRuntime": false,
-      "gatekeeperAssess": false
+      "identity": null,
+      "artifactName": "CocNhay-macOS-universal.${ext}"
     },
     "dmg": {
       "title": "Coc Nhay - Frog Jump"
-    }
+    },
+    "afterPack": "build/adhoc-sign.js"
   }
 }

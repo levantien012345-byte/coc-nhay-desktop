@@ -54,7 +54,7 @@ jobs:
           lipo -archs "$BIN" || true
           codesign -dv --verbose=2 "$APP" 2>&1 || true
           codesign --verify --deep --strict "$APP" && echo "codesign verify OK" || echo "codesign verify FAILED"
-          (COC_SHOT=$PWD/qa/ci-macos timeout 60 "$BIN" || true)
+          (COC_SHOT=$PWD/qa/ci-macos "$BIN" & P=$!; for i in $(seq 1 40); do [ -f qa/ci-macos-info.json ] && break; sleep 1; done; kill $P 2>/dev/null || true)
           cat qa/ci-macos-info.json || echo "(no smoke info: GUI launch not possible on this runner)"
       - name: Smoke test (windows)
         if: matrix.name == 'windows'
