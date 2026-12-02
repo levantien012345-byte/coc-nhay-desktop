@@ -68,34 +68,24 @@ jobs:
           cat qa/ci-windows-info.json || true
 
       - name: Launch diagnostics (macOS)
-        if: matrix.name == 'macos'
+        if: matrix.name == 'macos' && github.event_name == 'workflow_dispatch'
         continue-on-error: true
         run: |
           mkdir -p qa
-          ls dist
-          try(){ # $1 label, rest = command
-            local L=$1; shift; rm -f qa/$L-info.json
+          try(){
+            L=$1; shift; rm -f qa/$L-info.json
             (COC_SHOT=$PWD/qa/$L "$@" > qa/$L-out.txt 2>&1 & P=$!; for i in $(seq 1 25); do [ -f qa/$L-info.json ] && break; kill -0 $P 2>/dev/null || break; sleep 1; done; kill $P 2>/dev/null || true)
-            if [ -f qa/$L-info.json ]; then echo "RESULT $L: OK"; else echo "RESULT $L: CRASH/NO-INFO"; tail -5 qa/$L-out.txt; fi
+            if [ -f qa/$L-info.json ]; then echo "RESULT $L: OK"; else echo "RESULT $L: CRASH"; fi
           }
-          for d in mac-universal mac-universal-arm64-temp mac-universal-x64-temp; do
-            APP=$(ls -d dist/$d/*.app 2>/dev/null | head -1); [ -z "$APP" ] && continue
-            BIN="$APP/Contents/MacOS/$(ls "$APP/Contents/MacOS" | head -1)"
-            try "$d" "$BIN"
-            try "$d-nosandbox" "$BIN" --no-sandbox
-          done
-          sleep 8
-          f=$(ls -t ~/Library/Logs/DiagnosticReports/*.ips 2>/dev/null | head -1)
-          [ -n "$f" ] && cp "$f" qa/last-crash.ips && python3 - "$f" <<'PY'
-          import json,sys
-          t=open(sys.argv[1]).read(); body=json.loads(t[t.index('\n')+1:])
-          imgs=body.get('usedImages',[])
-          th=body['threads'][body.get('faultingThread',0)]
-          print('exception',body.get('exception'),'asi',json.dumps(body.get('asi'))[:1500])
-          for fr in th['frames'][:25]:
-              im=imgs[fr['imageIndex']] if fr.get('imageIndex') is not None and fr['imageIndex']<len(imgs) else {}
-              print(im.get('name','?'), fr.get('symbol','?'), fr.get('imageOffset'))
-          PY
+          binof(){ A=$(ls -d "$1"/*.app | head -1); echo "$A/Contents/MacOS/$(ls "$A/Contents/MacOS" | head -1)"; }
+          try universal "$(binof dist/mac-universal)"
+          npx electron-builder --mac dir --arm64 --publish never -c.mac.identity=null -c.afterSign=null -c.directories.output=dist-arm > /dev/null 2>&1 || echo "arm64 dir build failed"
+          try arm64-asar "$(binof dist-arm/mac-arm64)"
+          npx electron-builder --mac dir --arm64 --publish never -c.mac.identity=null -c.afterSign=null -c.asar=false -c.directories.output=dist-arm-noasar > /dev/null 2>&1 || echo "noasar build failed"
+          try arm64-noasar "$(binof dist-arm-noasar/mac-arm64)"
+          sleep 15
+          cp ~/Library/Logs/DiagnosticReports/*.ips qa/ 2>/dev/null || true
+          ls qa
       - uses: actions/upload-artifact@v4
         with:
           name: installers-${{ matrix.name }}
